@@ -7,6 +7,11 @@ import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.ListRowPresenter;
+import androidx.leanback.widget.OnItemViewClickedListener;
+import androidx.leanback.widget.Presenter;
+import androidx.leanback.widget.Row;
+import androidx.leanback.widget.RowPresenter;
+import android.content.Intent;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -34,12 +39,28 @@ public class MainActivity extends FragmentActivity {
             super.onActivityCreated(savedInstanceState);
             setupUI();
             loadData();
+            setupEventListeners();
         }
 
         private void setupUI() {
             setTitle("My Favorite Movies");
             setHeadersState(HEADERS_ENABLED);
             setBrandColor(getResources().getColor(android.R.color.holo_blue_dark));
+        }
+
+        private void setupEventListeners() {
+            setOnItemViewClickedListener(new OnItemViewClickedListener() {
+                @Override
+                public void onItemClicked(Presenter.ViewHolder itemViewHolder, Object item,
+                                          RowPresenter.ViewHolder rowViewHolder, Row row) {
+                    if (item instanceof Movie) {
+                        Movie movie = (Movie) item;
+                        Intent intent = new Intent(getActivity(), DetailsActivity.class);
+                        intent.putExtra(DetailsActivity.MOVIE, movie);
+                        startActivity(intent);
+                    }
+                }
+            });
         }
 
         private void loadData() {
